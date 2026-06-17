@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OSINT CTF Real Case | 3 Challenge + Writeup</title>
+  <meta name="description" content="Halaman challenge OSINT format CTF berbasis kasus nyata lengkap dengan hint, flag, dan writeup singkat.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #020617;
+      --panel: rgba(15, 23, 42, 0.82);
+      --panel-strong: #111827;
+      --line: rgba(148, 163, 184, 0.22);
+      --text: #e5eefc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --shadow: 0 24px 80px rgba(2, 6, 23, 0.45);
+      --radius: 22px;
+      --radius-sm: 16px;
+      --max: 1100px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(14, 165, 233, 0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(168, 85, 247, 0.12), transparent 25%),
+        linear-gradient(180deg, #020617 0%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    .container {
+      width: min(calc(100% - 32px), var(--max));
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 72px 0 36px;
+    }
+
+    .hero-card,
+    .card,
+    .notice {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+    }
+
+    .hero-card {
+      padding: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -40px auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: #bae6fd;
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 1.05;
+      margin-bottom: 16px;
+      max-width: 11ch;
+    }
+
+    .lead {
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 26px;
+    }
+
+    .hero-grid,
+    .question-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 26px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid var(--line);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.35rem;
+      margin-bottom: 4px;
+    }
+
+    main {
+      padding-bottom: 56px;
+    }
+
+    section {
+      margin-bottom: 26px;
+    }
+
+    .notice {
+      padding: 20px 22px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .notice .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      margin-top: 8px;
+      flex-shrink: 0;
+      background: var(--warning);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+    }
+
+    .section-title {
+      margin-bottom: 14px;
+      font-size: 1.45rem;
+    }
+
+    .question-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      padding: 24px;
+      height: 100%;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .badge.medium {
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+    }
+
+    .badge.hard {
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      background: rgba(15, 23, 42, 0.52);
+    }
+
+    .task-list {
+      margin: 0;
+      padding-left: 18px;
+      color: #d8e3f8;
+    }
+
+    .task-list li + li {
+      margin-top: 10px;
+    }
+
+    .challenge-block {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    .challenge-block strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+
+    .flag-form {
+      margin-top: 18px;
+      display: grid;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(2, 6, 23, 0.55);
+    }
+
+    .flag-form label {
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .flag-form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .flag-input {
+      flex: 1 1 280px;
+      min-width: 0;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.88);
+      color: var(--text);
+      font: inherit;
+    }
+
+    .flag-input:focus {
+      outline: 2px solid rgba(56, 189, 248, 0.35);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .flag-button {
+      padding: 12px 16px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .flag-button:hover {
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .flag-status {
+      min-height: 24px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .flag-status.correct {
+      color: #86efac;
+    }
+
+    .flag-status.incorrect {
+      color: #fca5a5;
+    }
+
+    details {
+      margin-top: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      background: rgba(2, 6, 23, 0.45);
+    }
+
+    summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 16px 18px;
+      font-weight: 600;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.72);
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .answer {
+      padding: 18px;
+      color: var(--muted);
+    }
+
+    .answer strong {
+      color: #f8fafc;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #bae6fd;
+    }
+
+    footer {
+      padding: 10px 0 60px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.96rem;
+    }
+
+    @media (max-width: 940px) {
+      .hero-grid,
+      .question-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: 40px;
+      }
+
+      .hero-card,
+      .card {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-card">
+        <div class="eyebrow">OSINT CTF • Real Case • 3 Challenge</div>
+        <h1>Mini challenge OSINT berbasis kasus nyata</h1>
+        <p class="lead">
+          Halaman ini berisi 3 challenge OSINT yang diangkat dari kasus publik nyata, lalu dikemas ulang dalam format
+          CTF agar lebih seru dimainkan. Tiap challenge punya mission brief, objective, hint, format flag, dan
+          writeup singkat untuk membedah pola pikir investigasinya.
+        </p>
+        <div class="hero-grid">
+          <div class="stat">
+            <strong>3 Kasus</strong>
+            <span>Diambil dari insiden publik yang sudah banyak terdokumentasi.</span>
+          </div>
+          <div class="stat">
+            <strong>CTF style</strong>
+            <span>Narasi dibuat seperti objective investigasi, bukan pertanyaan trivia biasa.</span>
+          </div>
+          <div class="stat">
+            <strong>With writeup</strong>
+            <span>Setiap challenge punya answer key, hint, dan pelajaran utama.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="notice" aria-label="catatan penting">
+      <span class="dot" aria-hidden="true"></span>
+      <div>
+        <h2 class="section-title">Catatan</h2>
+        <p>
+          Gunakan challenge ini hanya untuk pembelajaran. Semua soal di bawah mengacu pada insiden nyata yang sudah
+          dipublikasikan luas oleh media dan peneliti, lalu disederhanakan ke format challenge. Saya sengaja menghindari
+          target privat atau investigasi aktif agar aman dipasang di GitHub.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="soal-title">
+      <h2 id="soal-title" class="section-title">Daftar Challenge</h2>
+      <div class="question-grid">
+        <article class="card">
+          <div class="card-header">
+            <h3>Soal 1: Strava Heatmap</h3>
+            <span class="badge medium">Medium</span>
+          </div>
+          <p>
+            Anda adalah analis OSINT yang diminta menilai dampak kebocoran data dari platform kebugaran global.
+            Sebuah visualisasi publik memperlihatkan pola aktivitas yang sangat terang di area gurun dan zona konflik.
+            Tugas Anda adalah mengidentifikasi sumber kebocoran dan jenis temuan intel yang paling berbahaya.
+          </p>
+          <div class="meta">
+            <span class="pill">Fokus: geospatial OSINT</span>
+            <span class="pill">Artefak: heatmap aktivitas publik</span>
+            <span class="pill">Goal: identifikasi sumber + dampak</span>
+          </div>
+          <div class="challenge-block">
+            <strong>Mission Brief</strong>
+            Seorang analis publik menyadari bahwa peta olahraga yang tampak anonim ternyata cukup detail untuk
+            memperlihatkan fasilitas sensitif di lokasi yang sangat sepi. Anda perlu menyimpulkan apa platformnya dan
+            apa temuan kunci yang membuat kasus ini meledak.
+          </div>
+          <ol class="task-list">
+            <li>Identifikasi platform yang merilis visualisasi tersebut.</li>
+            <li>Identifikasi objek sensitif yang dapat dipetakan dari data itu.</li>
+            <li>Format flag: <code>OSINT{platform_objek}</code></li>
+          </ol>
+          <div class="challenge-block">
+            <strong>Hint</strong>
+            Pikirkan sebuah visualisasi data publik yang tampak tidak berbahaya, tetapi menjadi masalah besar saat
+            dipadukan dengan area yang aktivitas sipilnya sangat minim.
+          </div>
+          <form class="flag-form" data-answer="OSINT{strava_military-bases}">
+            <label for="flag-1">Coba flag challenge 1</label>
+            <div class="flag-form-row">
+              <input id="flag-1" class="flag-input" name="flag" type="text" placeholder="Masukkan flag di sini" autocomplete="off">
+              <button class="flag-button" type="submit">Check Flag</button>
+            </div>
+            <div class="flag-status" aria-live="polite"></div>
+          </form>
+          <details>
+            <summary>Lihat Jawaban</summary>
+            <div class="answer">
+              <p><strong>Clue Flag:</strong> <code>OSINT{s******m**************}</code></p>
+              <p>
+                <strong>Writeup:</strong> challenge ini merujuk ke kasus <code>Strava Global Heatmap</code>. Data yang
+                dipublikasikan untuk menunjukkan aktivitas pengguna ternyata memperlihatkan pola terang di area sepi,
+                sehingga analis dapat menandai <code>military bases</code>, rute patroli, dan pola jogging personel.
+                Inilah contoh klasik ketika visualisasi agregat tetap menghasilkan intel operasional jika dipadukan
+                dengan konteks geografi.
+              </p>
+              <p>
+                <strong>Pelajaran:</strong> data anonim belum tentu aman. Dalam lingkungan yang jarang populasi,
+                satu pola aktivitas berulang bisa langsung berubah menjadi petunjuk lokasi dan <code>pattern of life</code>.
+              </p>
+            </div>
+          </details>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>Soal 2: John McAfee EXIF Leak</h3>
+            <span class="badge medium">Medium</span>
+          </div>
+          <p>
+            Sebuah media mengunggah foto eksklusif seorang buronan terkenal. Secara visual, foto itu tidak memberi
+            banyak petunjuk lokasi. Namun analis internet segera menyadari bahwa file gambar tersebut masih membawa
+            data tambahan yang tidak terlihat oleh mata biasa.
+          </p>
+          <div class="meta">
+            <span class="pill">Fokus: EXIF metadata</span>
+            <span class="pill">Artefak: geotag pada foto</span>
+            <span class="pill">Goal: identifikasi teknik + lokasi negara</span>
+          </div>
+          <div class="challenge-block">
+            <strong>Mission Brief</strong>
+            Anda diminta meninjau sebuah foto yang dipublikasikan media. Tidak ada landmark penting di dalam gambar,
+            tetapi Anda curiga file-nya bocor lebih banyak dari yang terlihat. Temukan teknik yang dipakai analis dan
+            negara lokasi target saat itu.
+          </div>
+          <ol class="task-list">
+            <li>Identifikasi teknik OSINT utama yang dipakai dalam kasus ini.</li>
+            <li>Identifikasi negara tempat target akhirnya terungkap.</li>
+            <li>Format flag: <code>OSINT{teknik_negara}</code></li>
+          </ol>
+          <div class="challenge-block">
+            <strong>Hint</strong>
+            Jangan fokus pada isi fotonya. Yang membocorkan lokasi justru sesuatu yang biasanya tidak terlihat saat
+            gambar dibuka biasa.
+          </div>
+          <form class="flag-form" data-answer="OSINT{exif_guatemala}">
+            <label for="flag-2">Coba flag challenge 2</label>
+            <div class="flag-form-row">
+              <input id="flag-2" class="flag-input" name="flag" type="text" placeholder="Masukkan flag di sini" autocomplete="off">
+              <button class="flag-button" type="submit">Check Flag</button>
+            </div>
+            <div class="flag-status" aria-live="polite"></div>
+          </form>
+          <details>
+            <summary>Lihat Jawaban</summary>
+            <div class="answer">
+              <p><strong>Clue Flag:</strong> <code>OSINT{e***_g********}</code></p>
+              <p>
+                <strong>Writeup:</strong> kasus ini diselesaikan dengan membaca <code>EXIF metadata</code> pada foto
+                yang dipublikasikan media. Meski gambar tidak menunjukkan landmark eksplisit, file tersebut masih
+                membawa informasi lokasi yang cukup untuk mengaitkan McAfee dengan <code>Guatemala</code>. Ini menjadi
+                salah satu contoh OSINT paling terkenal tentang bagaimana metadata dapat mengalahkan upaya sembunyi
+                secara visual.
+              </p>
+              <p>
+                <strong>Pelajaran:</strong> dalam CTF maupun investigasi nyata, file adalah artefak penuh konteks.
+                Jangan hanya melihat kontennya, tetapi juga atribut tersembunyinya.
+              </p>
+            </div>
+          </details>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>Soal 3: Skripal Suspects</h3>
+            <span class="badge hard">Hard</span>
+          </div>
+          <p>
+            Dua orang diperkenalkan ke publik sebagai turis biasa, tetapi investigasi lanjutan menunjukkan identitas
+            mereka penuh kejanggalan. Anda harus membaca kasus ini seperti analis atribusi: bukan mencari satu bukti
+            besar, melainkan menggabungkan anomali kecil sampai identitas cover story runtuh total.
+          </p>
+          <div class="meta">
+            <span class="pill">Fokus: document OSINT</span>
+            <span class="pill">Artefak: paspor + travel data</span>
+            <span class="pill">Goal: atribusi lewat anomali</span>
+          </div>
+          <div class="challenge-block">
+            <strong>Mission Brief</strong>
+            Tim Anda menerima dua identitas yang diklaim sebagai wisatawan. Dari data paspor dan administrasi, ada
+            sinyal bahwa keduanya terkait struktur negara. Temukan organisasi yang dikaitkan dengan mereka dan jenis
+            indikator yang menjadi kunci pembongkaran.
+          </div>
+          <ol class="task-list">
+            <li>Identifikasi organisasi yang dikaitkan dengan dua identitas tersebut.</li>
+            <li>Identifikasi kategori anomali yang paling terkenal dalam pembongkarannya.</li>
+            <li>Format flag: <code>OSINT{organisasi_indikator}</code></li>
+          </ol>
+          <div class="challenge-block">
+            <strong>Hint</strong>
+            Ini bukan soal satu dokumen yang bocor besar, tetapi soal beberapa detail administratif kecil yang jika
+            dirangkai bersama membuat identitas cover menjadi runtuh.
+          </div>
+          <form class="flag-form" data-answer="OSINT{gru_passport-anomalies}">
+            <label for="flag-3">Coba flag challenge 3</label>
+            <div class="flag-form-row">
+              <input id="flag-3" class="flag-input" name="flag" type="text" placeholder="Masukkan flag di sini" autocomplete="off">
+              <button class="flag-button" type="submit">Check Flag</button>
+            </div>
+            <div class="flag-status" aria-live="polite"></div>
+          </form>
+          <details>
+            <summary>Lihat Jawaban</summary>
+            <div class="answer">
+              <p><strong>Clue Flag:</strong> <code>OSINT{g**_p********-a*********}</code></p>
+              <p>
+                <strong>Writeup:</strong> investigasi OSINT pada kasus Skripal tidak bergantung pada satu artefak saja,
+                melainkan kombinasi beberapa petunjuk terbuka. Yang paling terkenal adalah adanya
+                <code>passport anomalies</code>: nomor paspor berurutan, riwayat administratif yang tidak lazim,
+                cap <code>do not provide information</code>, dan keterkaitan nomor referensi dengan lingkungan
+                Kementerian Pertahanan Rusia. Rangkaian indikator itu mengarah pada keterlibatan <code>GRU</code>.
+              </p>
+              <p>
+                <strong>Pelajaran:</strong> challenge hard yang bagus tidak selalu butuh artefak teknis rumit.
+                Kadang kekuatannya justru ada pada korelasi administratif yang konsisten dan sulit dijelaskan secara normal.
+              </p>
+            </div>
+          </details>
+        </article>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="referensi-title">
+      <h2 id="referensi-title" class="section-title">Referensi Publik</h2>
+      <ol class="task-list">
+        <li><a href="https://www.theguardian.com/world/2018/jan/28/fitness-tracking-app-gives-away-location-of-secret-us-army-bases" target="_blank" rel="noreferrer">Strava heatmap dan basis militer</a></li>
+        <li><a href="https://www.wired.com/gadgetlab/2012/12/oops-did-vice-just-give-away-john-mcafees-location-with-this-photo/" target="_blank" rel="noreferrer">Wired: metadata foto John McAfee</a></li>
+        <li><a href="https://observer.com/2012/12/john-mcafee-admits-that-vice-accidentally-revealed-his-location-in-guatemala-2/amp/" target="_blank" rel="noreferrer">Observer: lokasi McAfee di Guatemala</a></li>
+        <li><a href="https://www.bellingcat.com/news/uk-and-europe/2018/09/20/skripal-suspects-confirmed-gru-operatives-prior-european-operations-disclosed/" target="_blank" rel="noreferrer">Bellingcat: anomali paspor kasus Skripal</a></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="container">
+    <p>Siap dipakai sebagai halaman GitHub Pages atau repositori challenge OSINT sederhana.</p>
+  </footer>
+  <script>
+    const normalizeFlag = (value) => value.trim().toLowerCase();
+
+    document.querySelectorAll(".flag-form").forEach((form) => {
+      const input = form.querySelector(".flag-input");
+      const status = form.querySelector(".flag-status");
+      const expected = normalizeFlag(form.dataset.answer || "");
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const submitted = normalizeFlag(input.value);
+        status.classList.remove("correct", "incorrect");
+
+        if (!submitted) {
+          status.textContent = "Masukkan flag dulu.";
+          return;
+        }
+
+        if (submitted === expected) {
+          status.textContent = "Correct! Flag valid.";
+          status.classList.add("correct");
+          return;
+        }
+
+        status.textContent = "Incorrect. Coba lagi.";
+        status.classList.add("incorrect");
+      });
+    });
+  </script>
+</body>
+</html>
