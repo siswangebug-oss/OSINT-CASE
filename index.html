@@ -455,7 +455,7 @@
             Pikirkan sebuah visualisasi data publik yang tampak tidak berbahaya, tetapi menjadi masalah besar saat
             dipadukan dengan area yang aktivitas sipilnya sangat minim.
           </div>
-          <form class="flag-form" data-answer="OSINT{strava_military-bases}">
+          <form class="flag-form" data-answer-hash="f0f64a51aae8807c5e8685cf00879704d680da62e921524d1a207b7d3176fe63">
             <label for="flag-1">Coba flag challenge 1</label>
             <div class="flag-form-row">
               <input id="flag-1" class="flag-input" name="flag" type="text" placeholder="Masukkan flag di sini" autocomplete="off">
@@ -513,7 +513,7 @@
             Jangan fokus pada isi fotonya. Yang membocorkan lokasi justru sesuatu yang biasanya tidak terlihat saat
             gambar dibuka biasa.
           </div>
-          <form class="flag-form" data-answer="OSINT{exif_guatemala}">
+          <form class="flag-form" data-answer-hash="a58232fcc80c9cfec098ccd33f03c68f8925239e1fb107f5921f74363930e260">
             <label for="flag-2">Coba flag challenge 2</label>
             <div class="flag-form-row">
               <input id="flag-2" class="flag-input" name="flag" type="text" placeholder="Masukkan flag di sini" autocomplete="off">
@@ -571,7 +571,7 @@
             Ini bukan soal satu dokumen yang bocor besar, tetapi soal beberapa detail administratif kecil yang jika
             dirangkai bersama membuat identitas cover menjadi runtuh.
           </div>
-          <form class="flag-form" data-answer="OSINT{gru_passport-anomalies}">
+          <form class="flag-form" data-answer-hash="3b83b314676d7455925302b56d06a9e95d9d16a50873dbdd6d1ad1afeea1c030">
             <label for="flag-3">Coba flag challenge 3</label>
             <div class="flag-form-row">
               <input id="flag-3" class="flag-input" name="flag" type="text" placeholder="Masukkan flag di sini" autocomplete="off">
@@ -617,12 +617,23 @@
   <script>
     const normalizeFlag = (value) => value.trim().toLowerCase();
 
+    const toHex = (buffer) =>
+      Array.from(new Uint8Array(buffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+
+    const sha256Hex = async (value) => {
+      const data = new TextEncoder().encode(value);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return toHex(digest);
+    };
+
     document.querySelectorAll(".flag-form").forEach((form) => {
       const input = form.querySelector(".flag-input");
       const status = form.querySelector(".flag-status");
-      const expected = normalizeFlag(form.dataset.answer || "");
+      const expectedHash = (form.dataset.answerHash || "").trim().toLowerCase();
 
-      form.addEventListener("submit", (event) => {
+      form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
         const submitted = normalizeFlag(input.value);
@@ -633,7 +644,15 @@
           return;
         }
 
-        if (submitted === expected) {
+        if (!crypto?.subtle) {
+          status.textContent = "Browser tidak mendukung validasi ini.";
+          status.classList.add("incorrect");
+          return;
+        }
+
+        const submittedHash = await sha256Hex(submitted);
+
+        if (submittedHash === expectedHash) {
           status.textContent = "Correct! Flag valid.";
           status.classList.add("correct");
           return;
