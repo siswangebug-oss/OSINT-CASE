@@ -6,24 +6,24 @@
   <title>OSINT CTF Real Case | 3 Challenge + Writeup</title>
   <meta name="description" content="Halaman challenge OSINT format CTF berbasis kasus nyata lengkap dengan hint, flag, dan writeup singkat.">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#0b0f14">
   <style>
     :root {
       color-scheme: dark;
-      --bg: #020617;
-      --panel: rgba(15, 23, 42, 0.82);
-      --panel-strong: #111827;
-      --line: rgba(148, 163, 184, 0.22);
-      --text: #e5eefc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.12);
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --shadow: 0 24px 80px rgba(2, 6, 23, 0.45);
-      --radius: 22px;
-      --radius-sm: 16px;
-      --max: 1100px;
+      --bg: #0b0f14;
+      --panel: #0f1621;
+      --panel-strong: #0c121b;
+      --line: rgba(148, 163, 184, 0.16);
+      --text: #e6edf3;
+      --muted: rgba(230, 237, 243, 0.68);
+      --accent: #7ee787;
+      --accent-soft: rgba(126, 231, 135, 0.14);
+      --success: #7ee787;
+      --warning: #f2cc60;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --radius-sm: 12px;
+      --max: 1040px;
     }
 
     * {
@@ -36,11 +36,12 @@
 
     body {
       margin: 0;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(circle at top left, rgba(14, 165, 233, 0.18), transparent 30%),
-        radial-gradient(circle at top right, rgba(168, 85, 247, 0.12), transparent 25%),
-        linear-gradient(180deg, #020617 0%, #0f172a 100%);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 72px 72px;
       color: var(--text);
       min-height: 100vh;
       line-height: 1.6;
@@ -50,13 +51,18 @@
       color: var(--accent);
     }
 
+    a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     .container {
       width: min(calc(100% - 32px), var(--max));
       margin: 0 auto;
     }
 
     .hero {
-      padding: 72px 0 36px;
+      padding: 44px 0 22px;
     }
 
     .hero-card,
@@ -64,39 +70,27 @@
     .notice {
       background: var(--panel);
       border: 1px solid var(--line);
-      backdrop-filter: blur(14px);
       box-shadow: var(--shadow);
       border-radius: var(--radius);
     }
 
     .hero-card {
       padding: 36px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-card::after {
-      content: "";
-      position: absolute;
-      inset: auto -40px -40px auto;
-      width: 220px;
-      height: 220px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.25), transparent 70%);
-      pointer-events: none;
     }
 
     .eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      color: #bae6fd;
-      font-size: 0.92rem;
-      margin-bottom: 18px;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
     }
 
     h1,
@@ -107,17 +101,17 @@
     }
 
     h1 {
-      font-size: clamp(2.2rem, 5vw, 4rem);
-      line-height: 1.05;
-      margin-bottom: 16px;
-      max-width: 11ch;
+      font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+      line-height: 1.12;
+      margin-bottom: 12px;
+      max-width: 26ch;
     }
 
     .lead {
       max-width: 720px;
       color: var(--muted);
-      font-size: 1.05rem;
-      margin-bottom: 26px;
+      font-size: 1rem;
+      margin-bottom: 22px;
     }
 
     .hero-grid,
@@ -128,20 +122,20 @@
 
     .hero-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      margin-top: 26px;
+      margin-top: 18px;
     }
 
     .stat {
       padding: 18px;
       border-radius: var(--radius-sm);
-      background: rgba(15, 23, 42, 0.68);
+      background: var(--panel-strong);
       border: 1px solid var(--line);
     }
 
     .stat strong {
       display: block;
-      font-size: 1.35rem;
-      margin-bottom: 4px;
+      font-size: 1.1rem;
+      margin-bottom: 2px;
     }
 
     main {
@@ -166,7 +160,7 @@
       margin-top: 8px;
       flex-shrink: 0;
       background: var(--warning);
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+      box-shadow: none;
     }
 
     .section-title {
@@ -223,7 +217,7 @@
       padding: 7px 12px;
       border-radius: 999px;
       font-size: 0.88rem;
-      background: rgba(15, 23, 42, 0.52);
+      background: transparent;
     }
 
     .task-list {
@@ -241,7 +235,7 @@
       padding: 16px 18px;
       border-radius: 18px;
       border: 1px solid var(--line);
-      background: rgba(15, 23, 42, 0.55);
+      background: var(--panel-strong);
     }
 
     .challenge-block strong {
@@ -257,7 +251,7 @@
       padding: 16px 18px;
       border-radius: 18px;
       border: 1px solid var(--line);
-      background: rgba(2, 6, 23, 0.55);
+      background: var(--panel-strong);
     }
 
     .flag-form label {
@@ -276,30 +270,30 @@
       min-width: 0;
       padding: 12px 14px;
       border-radius: 14px;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(11, 15, 20, 0.6);
       color: var(--text);
       font: inherit;
     }
 
     .flag-input:focus {
-      outline: 2px solid rgba(56, 189, 248, 0.35);
-      border-color: rgba(56, 189, 248, 0.55);
+      outline: 2px solid rgba(126, 231, 135, 0.28);
+      border-color: rgba(126, 231, 135, 0.55);
     }
 
     .flag-button {
       padding: 12px 16px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      border: 1px solid rgba(126, 231, 135, 0.35);
       border-radius: 14px;
-      background: rgba(56, 189, 248, 0.14);
-      color: #e0f2fe;
+      background: rgba(126, 231, 135, 0.12);
+      color: #d1f7d6;
       font: inherit;
       font-weight: 600;
       cursor: pointer;
     }
 
     .flag-button:hover {
-      background: rgba(56, 189, 248, 0.2);
+      background: rgba(126, 231, 135, 0.18);
     }
 
     .flag-status {
@@ -321,7 +315,7 @@
       border: 1px solid var(--line);
       border-radius: 18px;
       overflow: hidden;
-      background: rgba(2, 6, 23, 0.45);
+      background: var(--panel-strong);
     }
 
     summary {
@@ -330,7 +324,7 @@
       padding: 16px 18px;
       font-weight: 600;
       color: #f8fafc;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(11, 15, 20, 0.25);
     }
 
     summary::-webkit-details-marker {
@@ -348,11 +342,11 @@
 
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.18);
-      padding: 2px 8px;
-      border-radius: 999px;
-      color: #bae6fd;
+      background: rgba(11, 15, 20, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 2px 7px;
+      border-radius: 8px;
+      color: #cfe7ff;
     }
 
     footer {
